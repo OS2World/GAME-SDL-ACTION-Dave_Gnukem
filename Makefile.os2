@@ -70,9 +70,7 @@ OBJFILES = src/block.o \
       src/sys_error.o \
       src/sys_log.o \
       src/thing_monsters.o \
-      src/thing.o \
-      src/win32/dpiscaling.o \
-      src/win32/winmain.o
+      src/thing.o
 
 default: gnukem
 
