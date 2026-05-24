@@ -15,30 +15,69 @@ CC = gcc
 # If you don't -DDATA_DIR to a valid dir, then data files will be assumed
 # to be in current directory
 #CFLAGS = -Wall -I/@unixroot/usr/include -DHAVE_SOUND -DDEBUG -O -m486
-CFLAGS = -DUSESDL $(INCLUDEDIRS) -I/@unixroot/usr/include
+#CFLAGS = -DUSESDL $(INCLUDEDIRS) -I/@unixroot/usr/include
 #Release version:
-#CFLAGS = -O -Wall -I/@unixroot/usr/include -DHAVE_SOUND $(INCLUDEDIRS)
+CFLAGS = -O -Wall -march=i686 -I/@unixroot/usr/include -DHAVE_SOUND $(INCLUDEDIRS)
 
-LIBS = -lSDL_mixer -lsdl -Zexe -lpthread
+LDFLAGS = -Zomf -Zhigh-mem
+LIBS = -lSDL2_mixer -lsdl2 -lpthread
 BIN = davegnukem.exe
 
-OBJFILES = src/main.o     src/graph.o   src/game.o         src/menu.o\
-           src/block.o    src/credits.o src/instructions.o src/djstring.o \
-           src/djfonts.o src/djimage.o  src/djlog.o   src/inventory.o    src/mission.o\
-           src/hiscores.o src/mixins.o  src/thing.o        src/hero.o \
-           src/thing_monsters.o src/gameending.o \
-           src/level.o    src/settings.o src/keys.o \
-           src/djtypes.o  src/bullet.o \
-           src/ed.o src/ed_DrawBoxContents.o src/ed_common.o src/ed_lvled.o \
-           src/ed_macros.o src/ed_spred.o \
-           src/sdl/djgraph.o src/sdl/djinput.o src/sdl/djsound.o \
-           src/sdl/djtime.o \
-           src/sys_error.o src/sys_log.o src/m_misc.o
+OBJFILES = src/block.o \
+      src/bullet.o \
+      src/console.o \
+      src/credits.o \
+      src/datadir.o \
+      src/djfile.o \
+      src/djfonts.o \
+      src/djimageload.o \
+      src/djimage.o \
+      src/djlang.o \
+      src/djlog.o \
+      src/djsprite.o \
+      src/djstring.o \
+      src/djtypes.o \
+      src/djutf8.o \
+      src/ed_common.o \
+      src/ed_DrawBoxContents.o \
+      src/ed_lvled.o \
+      src/ed_macros.o \
+      src/ed.o \
+      src/ed_spred.o \
+      src/effect_viewportshadow.o \
+      src/gameending.o \
+      src/game.o \
+      src/graph.o \
+      src/hero.o \
+      src/hiscores.o \
+      src/instructions.o \
+      src/inventory.o \
+      src/keys.o \
+      src/level.o \
+      src/loadedlevel.o \
+      src/localization/djgettext.o \
+      src/mainmenu.o \
+      src/main.o \
+      src/menu.o \
+      src/mission.o \
+      src/mixins.o \
+      src/m_misc.o \
+      src/sdl/djgraph.o \
+      src/sdl/djinput.o \
+      src/sdl/djsound.o \
+      src/sdl/djtime.o \
+      src/settings.o \
+      src/sys_error.o \
+      src/sys_log.o \
+      src/thing_monsters.o \
+      src/thing.o \
+      src/win32/dpiscaling.o \
+      src/win32/winmain.o
 
 default: gnukem
 
 gnukem: $(OBJFILES)
-	$(CPP) -o $(BIN) $(OBJFILES) $(LIBS)
+	$(CPP) -o $(BIN) $(OBJFILES) $(LDFLAGS) $(LIBS)
 
 clean:
 	rm -f $(BIN) *~ core \#*
