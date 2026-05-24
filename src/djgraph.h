@@ -10,7 +10,7 @@ Copyright (C) 1998-2024 David Joffe
 #define _DJGRAPH_H_
 
 #ifdef __OS2__
-#include <SDL/SDL.h>
+#include <SDL2/SDL.h>
 #else
 
 #ifdef __EMSCRIPTEN__

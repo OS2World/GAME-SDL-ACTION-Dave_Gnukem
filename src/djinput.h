@@ -10,7 +10,7 @@
 #define _DJINPUT_H_
 /*--------------------------------------------------------------------------*/
 #ifdef __OS2__
-#include <SDL/SDL_events.h>
+#include <SDL2/SDL_events.h>
 #else
 #include <SDL_events.h>
 #endif

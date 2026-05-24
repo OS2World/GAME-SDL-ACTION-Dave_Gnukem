@@ -11,7 +11,7 @@ Copyright (C) 1998-2024 David Joffe
 #include "djimageload.h"
 #include <string>
 #ifdef __OS2__
-#include <SDL/SDL_endian.h>
+#include <SDL2/SDL_endian.h>
 #else
 #include <SDL_endian.h>
 #endif

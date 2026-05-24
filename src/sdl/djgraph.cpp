@@ -19,8 +19,8 @@ Copyright (C) 1997-2024 David Joffe
 #include "../djtypes.h"
 #include "../sys_log.h"
 #ifdef __OS2__
-#include <SDL/SDL.h>
-#include <SDL/SDL_endian.h>
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_endian.h>
 #else
 #include "SDL.h"
 #include <SDL_endian.h>

@@ -20,7 +20,7 @@ TODO:
 
 #include <stdio.h>		// sprintf (NB don't use sprintf anymore, use sprintfs etc.!)
 #ifdef __OS2__
-#include <SDL/SDL_timer.h>//dj2022-11 for SDL_Delay (which may change eg cf. emscripten issues) ..
+#include <SDL2/SDL_timer.h>//dj2022-11 for SDL_Delay (which may change eg cf. emscripten issues) ..
 #else
 #include <SDL_timer.h>//dj2022-11 for SDL_Delay (which may change eg cf. emscripten issues) ..
 #endif

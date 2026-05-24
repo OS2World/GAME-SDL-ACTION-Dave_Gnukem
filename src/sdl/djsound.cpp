@@ -9,8 +9,8 @@ Copyright (C) 1999-2024 David Joffe and Kent Mein
 #include "../djstring.h"
 #include "../djlog.h"
 #ifdef __OS2__
-#include <SDL/SDL_audio.h>
-#include <SDL/SDL_error.h>
+#include <SDL2/SDL_audio.h>
+#include <SDL2/SDL_error.h>
 #else
 
 	#if defined(__has_include)

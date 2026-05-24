@@ -9,7 +9,7 @@
 //#ifndef NOSOUND
 
 #ifdef __OS2__
-	#include <SDL/SDL_mixer.h>
+	#include <SDL2/SDL_mixer.h>
 #else
 
 	#if defined(__has_include)

@@ -12,7 +12,7 @@ Created: '95/07/20 (originally as a test keyboard interrupt hook)
 #include "../djinput.h"
 #include "../djlog.h"
 #ifdef __OS2__
-#include <SDL/SDL_timer.h>//dj2022-11 for SDL_Delay (which may change eg cf. emscripten issues) ..
+#include <SDL2/SDL_timer.h>//dj2022-11 for SDL_Delay (which may change eg cf. emscripten issues) ..
 #else
 #include <SDL_timer.h>//dj2022-11 for SDL_Delay (which may change eg cf. emscripten issues) ..
 #endif

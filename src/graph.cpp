@@ -18,7 +18,7 @@ Copyright (C) 1998-2024 David Joffe
 #include <string.h>
 #include <stdlib.h>
 #ifdef __OS2__
-#include <SDL/SDL.h>
+#include <SDL2/SDL.h>
 #else
 #include "SDL.h"
 #endif

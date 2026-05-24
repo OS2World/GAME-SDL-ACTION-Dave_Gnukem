@@ -7,7 +7,7 @@ Copyright (C) 1999-2024 David Joffe
 #include "../config.h"
 #include "../djtime.h"
 #ifdef __OS2__
-#include <SDL/SDL.h>
+#include <SDL2/SDL.h>
 #else
 #include "SDL.h"
 #endif
