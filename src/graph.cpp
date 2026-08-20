@@ -287,6 +287,10 @@ bool djGraphicsSystem::GraphInit( bool bFullScreen, int iWidth, int iHeight, int
 #endif
 
 
+	// Enforce minimum window size of 1024x768
+	if (iWidth < 1024) iWidth = 1024;
+	if (iHeight < 768) iHeight = 768;
+
 	// Hide mouse cursor
 	SDL_ShowCursor(0);
 

@@ -1,52 +1,50 @@
 #
-# David Joffe
+# Makefile for Dave Gnukem - ArcaOS / OS/2 with GCC 9.2 / EMX / InnoTekLIBC
 # Copyright 1998-2024 David Joffe
-# 1998/12
-# makefile for Dave Gnukem
 #
 
 CPP = g++
-CC = gcc
+CC  = gcc
 
+CFLAGS = -O1 -Wall -std=c++11 \
+         -Wno-unused-result \
+         -I/@unixroot/usr/include \
+         -I/@unixroot/usr/include/SDL2 \
+         -D__OS2__ \
+         -DHAVE_SOUND
 
-#CFLAGS = -O -Wall $(INCLUDEDIRS)
+LDFLAGS = -Zomf -Zhigh-mem -Zmap
+LIBS    = -lSDL2 -lSDL2_mixer -lm
+BIN     = davegnukem.exe
 
-# Un/recomment as needed for removing sound support, optimizations etc
-# If you don't -DDATA_DIR to a valid dir, then data files will be assumed
-# to be in current directory
-#CFLAGS = -Wall -I/@unixroot/usr/include -DHAVE_SOUND -DDEBUG -O -m486
-#CFLAGS = -DUSESDL $(INCLUDEDIRS) -I/@unixroot/usr/include
-#Release version:
-CFLAGS = -O -Wall -march=i686 -I/@unixroot/usr/include -DHAVE_SOUND $(INCLUDEDIRS)
-
-LDFLAGS = -Zomf -Zhigh-mem
-LIBS = -lSDL2_mixer -lsdl2 -lpthread
-BIN = davegnukem.exe
-
-OBJFILES = src/block.o \
+OBJFILES = \
+      src/block.o \
       src/bullet.o \
       src/console.o \
       src/credits.o \
       src/datadir.o \
       src/djfile.o \
       src/djfonts.o \
-      src/djimageload.o \
       src/djimage.o \
+      src/djimageload.o \
       src/djlang.o \
       src/djlog.o \
+      src/djpoly.o \
+      src/djrect.o \
       src/djsprite.o \
       src/djstring.o \
       src/djtypes.o \
       src/djutf8.o \
+      src/djvec2d.o \
+      src/ed.o \
       src/ed_common.o \
       src/ed_DrawBoxContents.o \
       src/ed_lvled.o \
       src/ed_macros.o \
-      src/ed.o \
       src/ed_spred.o \
       src/effect_viewportshadow.o \
-      src/gameending.o \
       src/game.o \
+      src/gameending.o \
       src/graph.o \
       src/hero.o \
       src/hiscores.o \
@@ -56,8 +54,8 @@ OBJFILES = src/block.o \
       src/level.o \
       src/loadedlevel.o \
       src/localization/djgettext.o \
-      src/mainmenu.o \
       src/main.o \
+      src/mainmenu.o \
       src/menu.o \
       src/mission.o \
       src/mixins.o \
@@ -69,26 +67,22 @@ OBJFILES = src/block.o \
       src/settings.o \
       src/sys_error.o \
       src/sys_log.o \
-      src/thing_monsters.o \
-      src/thing.o
+      src/thing.o \
+      src/thing_monsters.o
 
-default: gnukem
+default: $(BIN)
 
-gnukem: $(OBJFILES)
-	$(CPP) -o $(BIN) $(OBJFILES) $(LDFLAGS) $(LIBS)
+$(BIN): $(OBJFILES)
+	$(CPP) $(LDFLAGS) -o $@ $(OBJFILES) src/davegnukem.def $(LIBS)
 
 clean:
-	rm -f $(BIN) *~ core \#*
-	find src -name '*.o' | xargs rm -f
-
-dist:
-	rm -f core *~ \#*
+	rm -f $(BIN) davegnukem.map
 	find src -name '*.o' | xargs rm -f
 
 %.o: %.c
-	$(CPP) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 %.o: %.cpp
 	$(CPP) $(CFLAGS) -c $< -o $@
 
-.PHONY: clean dist
+.PHONY: clean

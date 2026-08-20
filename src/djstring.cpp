@@ -143,6 +143,26 @@ std::string djGetFolderUserSettings()
 #ifdef WIN32
 	std::string s = getenv("APPDATA");
 	djAppendPathS(s, "DaveGnukem");
+#elif defined(__OS2__)
+	// Use XDG_CONFIG_HOME if set, otherwise $HOME/.config/davegnukem
+	const char* xdg = getenv("XDG_CONFIG_HOME");
+	std::string s;
+	if (xdg && xdg[0])
+	{
+		s = xdg;
+		// Normalize backslashes to forward slashes
+		for (char& c : s) if (c == '\\') c = '/';
+		djAppendPathS(s, "davegnukem");
+	}
+	else
+	{
+		const char* home = getenv("HOME");
+		s = home ? home : ".";
+		// Normalize backslashes to forward slashes
+		for (char& c : s) if (c == '\\') c = '/';
+		djAppendPathS(s, ".config");
+		djAppendPathS(s, "davegnukem");
+	}
 #else
 	std::string s = getenv("HOME");
 	djAppendPathS(s, ".gnukem");//?

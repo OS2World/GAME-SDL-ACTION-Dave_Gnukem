@@ -8,9 +8,11 @@ Created: '95/07/20 (originally as a test keyboard interrupt hook)
 
 #include "../config.h"
 //#include <stdlib.h>
+#include <cstdlib>
 #include <string.h>
 #include "../djinput.h"
 #include "../djlog.h"
+#include "../graph.h"
 #ifdef __OS2__
 #include <SDL2/SDL_timer.h>//dj2022-11 for SDL_Delay (which may change eg cf. emscripten issues) ..
 #else
@@ -290,6 +292,21 @@ bool djiPollEvents(SDL_Event &Event)
 				Event.key.keysym.sym = SDLK_RCTRL;
 			else if (Event.key.keysym.sym==SDLK_LALT)
 				Event.key.keysym.sym = SDLK_RALT;
+		}
+		// Alt+Enter: toggle fullscreen
+		if (Event.type == SDL_KEYDOWN
+			&& Event.key.keysym.sym == SDLK_RETURN
+			&& (Event.key.keysym.mod & KMOD_ALT))
+		{
+			djGraphicsSystem::ToggleFullscreen();
+			return true;
+		}
+		// Ctrl+X: exit immediately
+		if (Event.type == SDL_KEYDOWN
+			&& Event.key.keysym.sym == SDLK_x
+			&& (Event.key.keysym.mod & KMOD_CTRL))
+		{
+			exit(0);
 		}
 		int i;
 		// Handle some basic events
