@@ -9,17 +9,17 @@ Copyright (C) 1999-2024 David Joffe and Kent Mein
 #include "../djstring.h"
 #include "../djlog.h"
 #ifdef __OS2__
-#include <SDL2/SDL_audio.h>
-#include <SDL2/SDL_error.h>
+#include <SDL3/SDL_audio.h>
+#include <SDL3/SDL_error.h>
 #else
 
 	#if defined(__has_include)
 
-	#include <SDL_audio.h>
-	#include <SDL_error.h>
+	#include <SDL3/SDL_audio.h>
+	#include <SDL3/SDL_error.h>
 	#else
-	#include <SDL_audio.h>
-	#include <SDL_error.h>
+	#include <SDL3/SDL_audio.h>
+	#include <SDL3/SDL_error.h>
 	#endif
 
 #endif
@@ -139,7 +139,7 @@ int djSoundInit()
 	//{
 	numsounds = 0;
 	int audio_channels=2;
-	if (Mix_OpenAudio(22050, AUDIO_S16, audio_channels, 1024) < 0) {
+	if (Mix_OpenAudio(22050, SDL_AUDIO_S16LE, audio_channels, 1024) < 0) {
 		fprintf(stderr,
 			"Warning: Couldn't set 22050 Hz 16-bit audio\n- Reason : %s\n",
 			SDL_GetError());

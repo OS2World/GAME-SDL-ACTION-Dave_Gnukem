@@ -3,18 +3,22 @@
 # Copyright 1998-2024 David Joffe
 #
 
+SHELL = sh
 CPP = g++
 CC  = gcc
+SDL3DIR ?= ../../LIBs/LIB-SDL3
+INCS    = -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/image/include -I$(SDL3DIR)/addons/mixer/include
 
 CFLAGS = -O1 -Wall -std=c++11 \
          -Wno-unused-result \
          -I/@unixroot/usr/include \
-         -I/@unixroot/usr/include/SDL2 \
+         $(INCS) -mstackrealign \
          -D__OS2__ \
          -DHAVE_SOUND
 
 LDFLAGS = -Zomf -Zhigh-mem -Zmap
-LIBS    = -lSDL2 -lSDL2_mixer -lm
+LIBS    = $(SDL3DIR)/addons/out/sdl3img.a $(SDL3DIR)/addons/out/sdl3mix.a \
+          $(SDL3DIR)/package/out/sdl3.a -lm
 BIN     = davegnukem.exe
 
 OBJFILES = \
@@ -68,9 +72,13 @@ OBJFILES = \
       src/sys_error.o \
       src/sys_log.o \
       src/thing.o \
-      src/thing_monsters.o
+      src/thing_monsters.o \
+      src/sdl3_mixer_compat.o
 
-default: $(BIN)
+default: $(BIN) dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3img.dll $(SDL3DIR)/addons/sdl3mix.dll .
 
 $(BIN): $(OBJFILES)
 	$(CPP) $(LDFLAGS) -o $@ $(OBJFILES) src/davegnukem.def $(LIBS)

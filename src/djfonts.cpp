@@ -4,6 +4,7 @@
 //NB Design-wise this is conceptually part of the generic reusable code so shouldn't have dependencies to any Dave Gnukem specific parts of the codebase
 
 /*--------------------------------------------------------------------------*/
+#include "sdl3_surface_compat.h"
 #include "config.h"
 #include "djfonts.h"
 #include "djutf8.h" // <- for 'utf8 to 32-bit' conversion for TTF_GlyphIsProvided32 to help find closest best matching font
@@ -264,10 +265,10 @@ void djRasterizeTTFFontHelper(const std::string& sFilename, int nCharW=8, int nC
 
 	// Create 32-bit with alpha channel
 	printf("Create 32-bit with alpha channel\n");
-	SDL_Surface *sprite_map = SDL_CreateRGBSurface(0, SPRITE_MAP_WIDTH, SPRITE_MAP_HEIGHT, 32, 0xFF, 0xFF00, 0xFF0000, 0xFF000000);
+	SDL_Surface *sprite_map = CompatCreateRGBSurface(0, SPRITE_MAP_WIDTH, SPRITE_MAP_HEIGHT, 32, 0xFF, 0xFF00, 0xFF0000, 0xFF000000);
 	if (!sprite_map)
 	{	
-		printf("SDL_CreateRGBSurface: %s\n", SDL_GetError());
+		printf("CompatCreateRGBSurface: %s\n", SDL_GetError());
 		return;
 	}
 
@@ -333,7 +334,7 @@ void djRasterizeTTFFontHelper(const std::string& sFilename, int nCharW=8, int nC
 			}
 			//*/
 
-			SDL_FreeSurface(character);
+			SDL_DestroySurface(character);
 		}
 	}
 
@@ -343,7 +344,7 @@ void djRasterizeTTFFontHelper(const std::string& sFilename, int nCharW=8, int nC
 	SDL_SaveBMP(sprite_map, (sFilename + "-raster.bmp").c_str());
 	// Can use e.g. imagemagick + optipng on the generated .bmp to convert to .png and compress
 
-	SDL_FreeSurface(sprite_map);
+	SDL_DestroySurface(sprite_map);
 	TTF_CloseFont(font);
 }
 /*

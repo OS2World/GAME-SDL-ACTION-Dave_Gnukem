@@ -7,9 +7,13 @@ Copyright (C) 1999-2024 David Joffe
 #include "../config.h"
 #include "../djtime.h"
 #ifdef __OS2__
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #else
-#include "SDL.h"
+#include <SDL3/SDL.h>
 #endif
 #ifdef WIN32
 #include <windows.h>
@@ -46,9 +50,9 @@ float djTimeGetTime()
 uint64_t djTimeGetTicks64()
 {
 #if SDL_VERSION_ATLEAST(2, 0, 18)
-	return SDL_GetTicks64();
+	return SDL_GetTicks();
 #else
-	// Re "SDL_GetTicks":	*This function is not recommended as of SDL 2.0.18; use SDL_GetTicks64() instead, where the value doesn't wrap every ~49 days"
+	// Re "SDL_GetTicks":	*This function is not recommended as of SDL 2.0.18; use SDL_GetTicks() instead, where the value doesn't wrap every ~49 days"
 	return SDL_GetTicks();
 #endif
 }

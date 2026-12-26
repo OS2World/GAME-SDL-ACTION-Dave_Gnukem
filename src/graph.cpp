@@ -18,23 +18,27 @@ Copyright (C) 1998-2024 David Joffe
 #include <string.h>
 #include <stdlib.h>
 #ifdef __OS2__
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #else
-#include "SDL.h"
+#include <SDL3/SDL.h>
 #endif
 
 #ifdef djUNICODE_TTF
 #ifdef __OS2__
-	#include <SDL_ttf.h>//TTF_Init
+	#include <SDL3_ttf/SDL_ttf.h>//TTF_Init
 #else// !__OS2__
-	#include <SDL_ttf.h>//TTF_Init
+	#include <SDL3_ttf/SDL_ttf.h>//TTF_Init
 #endif// __OS2__
 #include "djfonts.h"
 #include "datadir.h"//LoadFont
 #endif//#ifdef djUNICODE_TTF
 
 #ifdef djUSE_SDLIMAGE//d2023-02
-#include <SDL_image.h>
+#include <SDL3_image/SDL_image.h>
 #endif
 
 #include "console.h"//dj2022-11 refactoring
@@ -116,11 +120,7 @@ void GraphFlip(bool bScaleView)
 	// leaving text looking messed up [dj2016-10]
 	if (pVisBack!=NULL && g_pFont8x8!=NULL && (!djConsoleMessage::m_sMsg.empty() || bShowFrameRate))
 	{
-		pVisTemp = SDL_CreateRGBSurface(0, CFG_APPLICATION_RENDER_RES_W, 8, pVisBack->pSurface->format->BitsPerPixel,
-			pVisBack->pSurface->format->Rmask,
-			pVisBack->pSurface->format->Gmask,
-			pVisBack->pSurface->format->Bmask,
-			0);
+		pVisTemp = SDL_CreateSurface(CFG_APPLICATION_RENDER_RES_W, 8, pVisBack->pSurface->format);
 		if (pVisTemp)
 		{
 			SDL_Rect Rect;
@@ -174,7 +174,7 @@ void GraphFlip(bool bScaleView)
 		SDL_BlitSurface(pVisTemp, &Rect, pVisBack->pSurface, &Rect);
 
 		// inefficient .. do this once not every frame ..
-		SDL_FreeSurface(pVisTemp);
+		SDL_DestroySurface(pVisTemp);
 	}
 }
 
@@ -259,8 +259,16 @@ bool djGraphicsSystem::GraphInit( bool bFullScreen, int iWidth, int iHeight, int
 	// tries to set a 'true' 320x200 fullscreen display mode, IIRC - dj2017-08.)
 	// No that doesn't seem to be what happens, press F5 when running with "-f" and see.
 	// [low/future] - if 2 monitors, will this behave 'correct'
-	SDL_DisplayMode dm;
-	int err = SDL_GetCurrentDisplayMode(0, &dm);
+	SDL_DisplayMode dm = {};
+	int err = 1;
+	{
+		const SDL_DisplayMode *current = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
+		if (current)
+		{
+			dm = *current;
+			err = 0;
+		}
+	}
 	int max_w = -1;
 	int max_h = -1;
 	if (!err)
@@ -292,7 +300,7 @@ bool djGraphicsSystem::GraphInit( bool bFullScreen, int iWidth, int iHeight, int
 	if (iHeight < 768) iHeight = 768;
 
 	// Hide mouse cursor
-	SDL_ShowCursor(0);
+	SDL_HideCursor();
 
 	std::string sIcon = djDATAPATHs("icon.bmp");
 	#ifdef __APPLE__
@@ -332,7 +340,7 @@ bool djGraphicsSystem::GraphInit( bool bFullScreen, int iWidth, int iHeight, int
 	//--- (5) Create hardware surface for main 8x8 font bitmap (FIXME error check)
 	djCreateImageHWSurface(g_pFont8x8);
 	//SDL_Surface *pSurface = (SDL_Surface *)djCreateImageHWSurface(g_pFont8x8);
-	//SDL_SetColorKey(pSurface, SDL_TRUE, SDL_MapRGB(pSurface->format, 0, 0, 0));
+	//SDL_SetSurfaceColorKey(pSurface, true, SDL_MapSurfaceRGB(pSurface, 0, 0, 0));
 
 #ifdef WIN32
 	// [Windows] Not sure if it's LibSDL or Windows but the window keeps getting created positioned so that the bottom portion of it is
@@ -554,7 +562,7 @@ void DrawStringUnicodeHelper(djVisual* pVis, int x, int y, SDL_Color Color, cons
 		CdjRect rcSrc(0, 0, sur->w, sur->h);
 		SDL_BlitSurface(sur, &rcSrc, pVis->pSurface, &rcDest);//blit [is this best way?]
 		SDL_BlitSurface(sur, &rcSrc, pVis->pSurface, &rcDest);//blit [is this best way?]
-		//SDL_FreeSurface(sur);// why does this SDL_FreeSurface crash?SDL_FreeSurface(sur); [dj2022-11 fixme]
+		//SDL_DestroySurface(sur);// why does this SDL_DestroySurface crash?SDL_DestroySurface(sur); [dj2022-11 fixme]
 		sur = nullptr;
 	}
 	//sur = TTF_RenderUTF8_Blended(pFont, sText.c_str(), SDL_Color{ 255, 255, 255, 255 });
@@ -567,9 +575,9 @@ void DrawStringUnicodeHelper(djVisual* pVis, int x, int y, SDL_Color Color, cons
 		SDL_BlitSurface(sur, &rcSrc, pVis->pSurface, &rcDest);//blit [is this best way?]
 		SDL_BlitSurface(sur, &rcSrc, pVis->pSurface, &rcDest);//blit [is this best way?]
 		//SDL_BlitSurface(sur, &rcSrc, pVis->pSurface, &rcDest);//blit [is this best way?]
-		//SDL_FreeSurface(sur);// why does this SDL_FreeSurface crash?SDL_FreeSurface(sur); [dj2022-11 fixme]
+		//SDL_DestroySurface(sur);// why does this SDL_DestroySurface crash?SDL_DestroySurface(sur); [dj2022-11 fixme]
 		sur = nullptr;
 	}
-	//SDL_RenderCopy(pVisBack->pRenderer, tex, NULL, &rect);
+	//SDL_RenderTexture(pVisBack->pRenderer, tex, NULL, &rect);
 }
 #endif

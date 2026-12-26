@@ -298,7 +298,7 @@ void DoMainMenu()
 	// be the best track here so fixme todo maybe dig a bit more and find better choice here etc. [also for levels]
 	g_Menu.pMusic = Mix_LoadMUS(djDATAPATHc("music/eric_matyas/8-Bit-Mayhem.ogg"));
 	if (g_Menu.pMusic!=NULL)
-		Mix_FadeInMusicPos(g_Menu.pMusic, -1, 800, 0);
+		Mix_FadeInMusic(g_Menu.pMusic, -1, 800);
 	else
 	{
 		//'debugassert' / trap / exception type of thing?
@@ -376,7 +376,7 @@ void DoMainMenu()
 #ifndef NOSOUND
 				// Game levels start their own music, so when come out of game and back to main menu, restart main menu music
 				if (g_Menu.pMusic!=NULL)
-					Mix_FadeInMusicPos(g_Menu.pMusic, -1, 800, 0);
+					Mix_FadeInMusic(g_Menu.pMusic, -1, 800);
 #endif
 			}
 		},

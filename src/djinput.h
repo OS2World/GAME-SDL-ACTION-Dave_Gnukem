@@ -10,9 +10,9 @@
 #define _DJINPUT_H_
 /*--------------------------------------------------------------------------*/
 #ifdef __OS2__
-#include <SDL2/SDL_events.h>
+#include <SDL3/SDL_events.h>
 #else
-#include <SDL_events.h>
+#include <SDL3/SDL_events.h>
 #endif
 
 #define DJKEY_MAX 256

@@ -19,11 +19,21 @@ Copyright (C) 1997-2024 David Joffe
 #include "../djtypes.h"
 #include "../sys_log.h"
 #ifdef __OS2__
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_endian.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "../sdl3_window_compat.h"
+#include "../sdl3_surface_compat.h"
+#include "../sdl3_render_compat.h"
+#include <SDL3/SDL_endian.h>
 #else
-#include "SDL.h"
-#include <SDL_endian.h>
+#include <SDL3/SDL.h>
+#include "../sdl3_window_compat.h"
+#include "../sdl3_surface_compat.h"
+#include "../sdl3_render_compat.h"
+#include <SDL3/SDL_endian.h>
 #endif
 
 #include <cstdint>//for uint32_t
@@ -98,8 +108,9 @@ djVisual* djgOpenVisual( const char *vistype, int w, int h, int bpp, bool bBackb
 	if (NULL == vistype || pVis->m_bFullscreen)
 	{
 		// dj2022-11 slightly changing Matteo Bini's recent SDL2 code changes here to pass in the window title and bitmap as parameters (so this codebase could be more generically used for other games)
-		SDL_Window* win = SDL_CreateWindow(szWindowTitle == nullptr ? "Window" : szWindowTitle, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h,
-			pVis->m_bFullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_RESIZABLE);
+		SDL_Window* win = CompatCreateWindow(szWindowTitle == nullptr ? "Window" : szWindowTitle, w, h, 0,
+			pVis->m_bFullscreen ? SDL_WINDOW_FULLSCREEN : SDL_WINDOW_RESIZABLE);
+		SDL_StartTextInput(win);
 		pVis->pWindow = win;//<- dj2022-11 added storing this pWindow pointer so we can cleanup with corresponding SDL_DestroyWindow (for in-game fullscreen toggle etc.)
 		if (szWindowIconFile != nullptr)
 		{
@@ -110,7 +121,7 @@ djVisual* djgOpenVisual( const char *vistype, int w, int h, int bpp, bool bBackb
 			{
 				//printf("APPLE2   %s\n", szWindowIconFile);	
 				// Convert the djImage temporarily to a SDL_Surface
-				SDL_Surface* pSurface = ::SDL_CreateRGBSurfaceFrom(
+				SDL_Surface* pSurface = CompatCreateRGBSurfaceFrom(
 						pImage->Data(),
 						pImage->Width(),
 						pImage->Height(),
@@ -128,12 +139,14 @@ djVisual* djgOpenVisual( const char *vistype, int w, int h, int bpp, bool bBackb
 			SDL_SetWindowIcon(win, SDL_LoadBMP(szWindowIconFile));
 			#endif
 		}
-		pVis->pRenderer = SDL_CreateRenderer(win, -1, 0);
-		SDL_RenderSetLogicalSize(pVis->pRenderer, CFG_APPLICATION_RENDER_RES_W, CFG_APPLICATION_RENDER_RES_H);
-		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
-		pVis->pSurface = SDL_CreateRGBSurface(0, CFG_APPLICATION_RENDER_RES_W, CFG_APPLICATION_RENDER_RES_H, bpp,
+		pVis->pRenderer = CompatCreateRenderer(win);
+		SDL_SetRenderLogicalPresentation(pVis->pRenderer, CFG_APPLICATION_RENDER_RES_W, CFG_APPLICATION_RENDER_RES_H, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+		
+		pVis->pSurface = CompatCreateRGBSurface(0, CFG_APPLICATION_RENDER_RES_W, CFG_APPLICATION_RENDER_RES_H, bpp,
 			0, 0, 0, 0);
 		pVis->pTexture = SDL_CreateTextureFromSurface(pVis->pRenderer, pVis->pSurface);
+		SDL_SetTextureBlendMode(pVis->pTexture, SDL_BLENDMODE_NONE);
+		SDL_SetTextureScaleMode(pVis->pTexture, SDL_SCALEMODE_NEAREST);
 		// to check/merge emsdk-build changes ->
 		//// 			pVis->pSurface = SDL_DisplayFormat(pSurface); =>
 		//			pVis->pSurface = SDL_DisplayFormatAlpha(pSurface);
@@ -148,14 +161,14 @@ djVisual* djgOpenVisual( const char *vistype, int w, int h, int bpp, bool bBackb
 		// previously if we were at say 'scale 2' then the game base resolution is e.g. 320x200 but w,h would be e.g. 640x400 at scale 2 (and so on for higher scale values) -
 		// .. the below by Matto Bini seems probably more 'correct' (and probably better performance in some aspects) but just adding a correcton here to also set
 		// "pVis->width = CFG_APPLICATION_RENDER_RES_W" etc. otherwise the actual pSurface resolution (320x200) doesn't match what pVis reports which cause menu rendering funnies and possible crasshes this should fix.
-		pVis->pSurface = SDL_CreateRGBSurface(0, CFG_APPLICATION_RENDER_RES_W, CFG_APPLICATION_RENDER_RES_H, bpp,
+		pVis->pSurface = CompatCreateRGBSurface(0, CFG_APPLICATION_RENDER_RES_W, CFG_APPLICATION_RENDER_RES_H, bpp,
 			0, 0, 0, 0);
 		pVis->width = CFG_APPLICATION_RENDER_RES_W;
 		pVis->height = CFG_APPLICATION_RENDER_RES_H;
 		pVis->stride = CFG_APPLICATION_RENDER_RES_W * (bpp/8);
 	}
 
-	pVis->bpp = pVis->pSurface->format->BitsPerPixel;
+	pVis->bpp = SDL_BITSPERPIXEL(pVis->pSurface->format);
 	switch (pVis->bpp)
 	{
 	case  8: pVis->pixwidth = 1; break;
@@ -169,7 +182,7 @@ djVisual* djgOpenVisual( const char *vistype, int w, int h, int bpp, bool bBackb
 
 void djgCloseVisual( djVisual * pVis )
 {
-	SDL_FreeSurface(pVis->pSurface);
+	SDL_DestroySurface(pVis->pSurface);
 	pVis->pSurface = NULL;//?<- dj2017-01 not sure if this is all that's necessary for cleanup here ...
 
 	//dj2022-11 adding this SDL_DestroyWindow here as I think it may help fix the in-game fullscreen toggle issues
@@ -220,7 +233,7 @@ void djgFlip( djVisual * pVisDest, djVisual * pVisSrc, bool bScaleView )
 		{
 			djgLock(pVisSrc);
 			djgLock(pVisDest);
-			unsigned int uBPP = pVisSrc->pSurface->format->BytesPerPixel;
+			unsigned int uBPP = SDL_BYTESPERPIXEL(pVisSrc->pSurface->format);
 			unsigned int *pSurfaceMem = (unsigned int*)pVisSrc->pSurface->pixels;
 			unsigned int uMemOffsetRow = 0;
 
@@ -280,8 +293,8 @@ void djgFlip( djVisual * pVisDest, djVisual * pVisSrc, bool bScaleView )
 						}
 						*/
 
-						nPixel = SDL_MapRGB(pVisDest->pSurface->format,pPalette[nClosest].r,pPalette[nClosest].g,pPalette[nClosest].b);
-						SDL_FillRect(pVisDest->pSurface, &rc, nPixel);
+						nPixel = SDL_MapSurfaceRGB(pVisDest->pSurface,pPalette[nClosest].r,pPalette[nClosest].g,pPalette[nClosest].b);
+						SDL_FillSurfaceRect(pVisDest->pSurface, &rc, nPixel);
 						++pSurfaceMem;
 						++rc.x;
 					}//x
@@ -300,7 +313,7 @@ void djgFlip( djVisual * pVisDest, djVisual * pVisSrc, bool bScaleView )
 	}
 	SDL_UpdateTexture(pVisDest->pTexture, NULL, pVisDest->pSurface->pixels, pVisDest->pSurface->pitch);
 	SDL_RenderClear(pVisDest->pRenderer);
-	SDL_RenderCopy(pVisDest->pRenderer, pVisDest->pTexture, NULL, NULL);
+	SDL_RenderTexture(pVisDest->pRenderer, pVisDest->pTexture, NULL, NULL);
 	SDL_RenderPresent(pVisDest->pRenderer);
 }
 
@@ -311,18 +324,18 @@ void djgClear( djVisual * pVis )
 	rc.y = 0;
 	rc.w = pVis->width;
 	rc.h = pVis->height;
-	SDL_FillRect(pVis->pSurface, &rc, SDL_MapRGB(pVis->pSurface->format, 0, 0, 0));//black
+	SDL_FillSurfaceRect(pVis->pSurface, &rc, SDL_MapSurfaceRGB(pVis->pSurface, 0, 0, 0));//black
 }
 
 void djgPutPixel( djVisual * pVis, int x, int y, int r, int g, int b )
 {
-	const uint32_t pixel = SDL_MapRGB(pVis->pSurface->format, r, g, b);
+	const uint32_t pixel = SDL_MapSurfaceRGB(pVis->pSurface, r, g, b);
 	SDL_Rect rc;
 	rc.x = x;
 	rc.y = y;
 	rc.w = 1;
 	rc.h = 1;
-	SDL_FillRect(pVis->pSurface, &rc, pixel);
+	SDL_FillSurfaceRect(pVis->pSurface, &rc, pixel);
 }
 
 //[low prio] these types of functions could/should ideally be sped up with inlining? [dj2022-11] [and/or avoid for sensitive performance bottleneck areas]
@@ -366,9 +379,9 @@ void djgDrawRectangle( djVisual * pVis, int x, int y, int w, int h )
 
 void djgDrawBox( djVisual * pVis, int x, int y, int w, int h )
 {
-	const uint32_t pixel = SDL_MapRGB(pVis->pSurface->format, pVis->colorfore.r, pVis->colorfore.g, pVis->colorfore.b);
+	const uint32_t pixel = SDL_MapSurfaceRGB(pVis->pSurface, pVis->colorfore.r, pVis->colorfore.g, pVis->colorfore.b);
 	CdjRect rc(x, y, w, h);
-	SDL_FillRect(pVis->pSurface, &rc, pixel);
+	SDL_FillSurfaceRect(pVis->pSurface, &rc, pixel);
 }
 
 void djgDrawHLine( djVisual * pVis, int x, int y, int n )
@@ -378,7 +391,7 @@ void djgDrawHLine( djVisual * pVis, int x, int y, int n )
 	if (x+n>pVis->width) { n=pVis->width-x; }
 	if (n<=0) return;
 
-	const uint32_t pixel = SDL_MapRGB(pVis->pSurface->format, pVis->colorfore.r, pVis->colorfore.g, pVis->colorfore.b);
+	const uint32_t pixel = SDL_MapSurfaceRGB(pVis->pSurface, pVis->colorfore.r, pVis->colorfore.g, pVis->colorfore.b);
 
 	djgLock( pVis );
 	for ( int i=0; i<n; i++ )
@@ -394,7 +407,7 @@ void djgDrawVLine( djVisual * pVis, int x, int y, int n )
 	if (y+n>pVis->height) { n=pVis->height-y; }
 	if (n<=0) return;
 
-	const uint32_t pixel = SDL_MapRGB(pVis->pSurface->format, pVis->colorfore.r, pVis->colorfore.g, pVis->colorfore.b);
+	const uint32_t pixel = SDL_MapSurfaceRGB(pVis->pSurface, pVis->colorfore.r, pVis->colorfore.g, pVis->colorfore.b);
 
 	djgLock( pVis );
 	for ( int i=0; i<n; i++ )
@@ -438,7 +451,7 @@ void djgDrawImage( djVisual *pVis, djImage *pImage, int x, int y, int w, int h )
 		if (wS==wD && hS==hD)
 			SDL_BlitSurface(pHWSurface, &rectSrc, pVis->pSurface, &rectDest);
 		else
-			SDL_BlitScaled(pHWSurface, &rectSrc, pVis->pSurface, &rectDest);
+			SDL_BlitSurfaceScaled(pHWSurface, &rectSrc, pVis->pSurface, &rectDest, SDL_SCALEMODE_NEAREST);
 		return;
 	}
 
@@ -701,7 +714,7 @@ void djgDrawVisual( djVisual *pDest, djVisual *pSrc, int xD, int yD, int xS, int
 
 void SetPixelConversion ( djVisual *vis )
 {
-	SDL_PixelFormat *f = vis->pSurface->format;
+	const SDL_PixelFormatDetails *f = SDL_GetPixelFormatDetails(vis->pSurface->format);
 
 	djLOGSTR( "Setting up pixel conversion attributes...:\n" );
 	rMask = f->Rmask;
@@ -736,7 +749,7 @@ void djImageHardwareSurfaceCache::ClearHardwareSurfaces()
 		SDL_Surface* pHardwareSurface = iter.second;
 		if (pHardwareSurface)
 		{
-			SDL_FreeSurface(pHardwareSurface);
+			SDL_DestroySurface(pHardwareSurface);
 			// fixme check if the above leaks?
 			g_SurfaceMap[pImage] = nullptr;
 		}
@@ -763,7 +776,7 @@ void djDestroyImageHWSurface( djImage* pImage )
 	SDL_Surface* pHardwareSurface = iter->second;
 	if (pHardwareSurface)
 	{
-		SDL_FreeSurface(pHardwareSurface);
+		SDL_DestroySurface(pHardwareSurface);
 		//? ?delete pHardwareSurface;
 		pHardwareSurface = NULL;
 	}
@@ -820,7 +833,7 @@ void* djCreateImageHWSurface( djImage* pImage/*, djVisual* pVisDisplayBuffer*/ )
 	*/
 	if (pImage->BPP()==24)//3 bytes = RGB with NO alpha .. ?
 	{
-	pSurfaceHardware = ::SDL_CreateRGBSurfaceFrom(
+	pSurfaceHardware = CompatCreateRGBSurfaceFrom(
 		pImage->Data(),
 		pImage->Width(),
 		pImage->Height(),
@@ -842,7 +855,7 @@ void* djCreateImageHWSurface( djImage* pImage/*, djVisual* pVisDisplayBuffer*/ )
 	// or generically handle more cases here .. or both I suppose, to help make sure this stuff works on all platforms etc.
 	#ifdef djUSE_SDLIMAGE
 	//pImage->
-	pSurfaceHardware = ::SDL_CreateRGBSurfaceFrom(
+	pSurfaceHardware = CompatCreateRGBSurfaceFrom(
 		pImage->Data(),
 		pImage->Width(),
 		pImage->Height(),
@@ -853,7 +866,7 @@ void* djCreateImageHWSurface( djImage* pImage/*, djVisual* pVisDisplayBuffer*/ )
 		pImage->m_Rmask, pImage->m_Gmask, pImage->m_Bmask, pImage->m_Amask
 	);
 	#else
-	pSurfaceHardware = ::SDL_CreateRGBSurfaceFrom(
+	pSurfaceHardware = CompatCreateRGBSurfaceFrom(
 		pImage->Data(),
 		pImage->Width(),
 		pImage->Height(),
@@ -887,19 +900,19 @@ void* djCreateImageHWSurface( djImage* pImage/*, djVisual* pVisDisplayBuffer*/ )
 								
 								
 								// TO CHECK - if fail to create in hardware, will it automatically created in SW or must we do that ourselves (!?)s
-	SDL_Surface* pSurface = ::SDL_CreateRGBSurface(
+	SDL_Surface* pSurface = ::CompatCreateRGBSurface(
 SDL_SWSURFACE,
 		pImage->Width(),
 		pImage->Height(),
-		32,//pVisDisplayBuffer->pSurface->format->BitsPerPixel,
-		0xFF0000,//pVisDisplayBuffer->pSurface->format->Rmask,
-		0xFF00,//pVisDisplayBuffer->pSurface->format->Gmask,
-		0xFF,//pVisDisplayBuffer->pSurface->format->Bmask,
-		0xFF000000);//pVisDisplayBuffer->pSurface->format->Amask);
+		32,//SDL_BITSPERPIXEL(pVisDisplayBuffer->pSurface->format),
+		0xFF0000,//SDL_GetPixelFormatDetails(pVisDisplayBuffer->pSurface->format)->Rmask,
+		0xFF00,//SDL_GetPixelFormatDetails(pVisDisplayBuffer->pSurface->format)->Gmask,
+		0xFF,//SDL_GetPixelFormatDetails(pVisDisplayBuffer->pSurface->format)->Bmask,
+		0xFF000000);//SDL_GetPixelFormatDetails(pVisDisplayBuffer->pSurface->format)->Amask);
 	if (!pSurface)
 		return nullptr;
 	g_SurfaceMap[ pImage ] = pSurface;
-	SDL_Surface* pSurfaceImg = ::SDL_CreateRGBSurfaceFrom(
+	SDL_Surface* pSurfaceImg = CompatCreateRGBSurfaceFrom(
 		pImage->Data(),
 		pImage->Width(),
 		pImage->Height(),
@@ -952,7 +965,7 @@ SDL_SWSURFACE,
 SDL_SetSurfaceAlphaMod(pSurface, 0);
 		//SDL_UnlockSurface(pSurfaceImg);
 
-		//SDL_FreeSurface(pSurfaceImg);
+		//SDL_DestroySurface(pSurfaceImg);
 		//delete pSurface;//?
 	}
 	return (void*)pSurface;
