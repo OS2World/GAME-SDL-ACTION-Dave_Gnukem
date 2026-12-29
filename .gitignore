@@ -44,3 +44,11 @@ src/sdl/*.o
 *.log
 /dist/
 /run_test.cmd
+*.obj
+*.o
+*.exe
+*.map
+*.dll
+*.log
+/dist/
+/run_test.cmd

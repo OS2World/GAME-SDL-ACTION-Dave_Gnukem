@@ -92,6 +92,29 @@ const djColor djPALETTE_EGA[16] = {
 	djColor(0xFF,0xFF,0xFF)//bright white
 };
 
+/* Ctrl+X quits every game.  The game is asked to close first, so it can save;
+ * if it is still running after three seconds the process is ended. */
+static Uint32 SDLCALL menu_quit_force(void *unused, SDL_TimerID id, Uint32 interval)
+{
+    (void)unused; (void)id; (void)interval;
+    _Exit(0);
+    return 0;
+}
+
+static bool SDLCALL menu_quit_watch(void *unused, SDL_Event *e)
+{
+    (void)unused;
+    if (e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat && e->key.key == SDLK_X &&
+        (e->key.mod & SDL_KMOD_CTRL) && !(e->key.mod & SDL_KMOD_ALT)) {
+        SDL_Event quit;
+        SDL_zero(quit);
+        quit.type = SDL_EVENT_QUIT;
+        SDL_PushEvent(&quit);
+        SDL_AddTimer(3000, menu_quit_force, NULL);
+    }
+    return true;
+}
+
 djVisual* djgOpenVisual( const char *vistype, int w, int h, int bpp, bool bBackbuffer, const char* szWindowTitle, const char* szWindowIconFile)
 {
 	// Create a djVisual
@@ -111,6 +134,9 @@ djVisual* djgOpenVisual( const char *vistype, int w, int h, int bpp, bool bBackb
 		SDL_Window* win = CompatCreateWindow(szWindowTitle == nullptr ? "Window" : szWindowTitle, w, h, 0,
 			pVis->m_bFullscreen ? SDL_WINDOW_FULLSCREEN : SDL_WINDOW_RESIZABLE);
 		SDL_StartTextInput(win);
+		// Ctrl+X quits from every screen, menus included
+		SDL_RemoveEventWatch(menu_quit_watch, NULL);
+		SDL_AddEventWatch(menu_quit_watch, NULL);
 		pVis->pWindow = win;//<- dj2022-11 added storing this pWindow pointer so we can cleanup with corresponding SDL_DestroyWindow (for in-game fullscreen toggle etc.)
 		if (szWindowIconFile != nullptr)
 		{
