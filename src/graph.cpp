@@ -189,13 +189,12 @@ void djGraphicsSystem::ToggleFullscreen()
 	// do nothing here
 #else
 	if (!IsInitialized()) return;
-	// Clear texture cache
-	// fixme auto delete and recreate hardware texture cache here?
-	djImageHardwareSurfaceCache::ClearHardwareSurfaces();
-	djGraphicsSystem::GraphDone();
+	// OS/2: keep the window and only switch it; recreating it lost the parts of the
+	// screen that are drawn once (the side panel). The renderer scales the picture.
 	m_bFullscreen = !m_bFullscreen;
-	djGraphicsSystem::GraphInit(m_bFullscreen, m_nW, m_nH, m_nForceScale);
-	djImageHardwareSurfaceCache::RecreateHardwareSurfaces();
+	SDL_Window *window = SDL_GetKeyboardFocus();
+	if (window)
+		SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN));
 #endif
 }
 

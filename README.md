@@ -1,3 +1,15 @@
+# Dave Gnukem for ArcaOS and OS/2 (SDL3)
+
+A retro 2D platform shooter in the style of the first Duke Nukem.
+
+* Original: https://github.com/davidjoffe/dave_gnukem by David Joffe
+* Licence: MIT (data: MIT or GPL)
+* **Alt+Enter** switches between full screen and window, **Ctrl+X** quits.
+* Build on ArcaOS with `compile.cmd`; it needs the SDL3 tree in `LIBs/LIB-SDL3` next to this repository.
+* Tried only in an ArcaOS virtual machine; SDL3 for OS/2 is still an alpha port.
+
+---
+
 # Dave Gnukem
 Dave Gnukem is a retro-style 2D scrolling platform shooter similar to, and inspired by, Duke Nukem 1 (~1991). The source code is cross-platform and open source. It runs on Windows, Linux, Mac OS X and more. (The original Duke Nukem 1 had 16-color EGA 320x200 graphics; the aim here is 'similar but different' gameplay and 'look and feel'. It is kind of a parody of the original. Please note it is not a 'clone', and not a 're-make'.)
 

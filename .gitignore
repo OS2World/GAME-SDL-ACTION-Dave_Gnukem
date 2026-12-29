@@ -33,3 +33,14 @@
 davegnukem
 src/*.o
 src/sdl/*.o
+
+/data/
+*.sav
+*.obj
+*.o
+*.exe
+*.map
+*.dll
+*.log
+/dist/
+/run_test.cmd
